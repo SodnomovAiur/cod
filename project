@@ -1,0 +1,91 @@
+import tkinter as tk
+from tkinter import messagebox
+
+#База данных товаров
+PRODUCTS = [
+    {"id": 1, "name": "Ноутбук", "price": 55000},
+    {"id": 2, "name": "Смартфон", "price": 30000},
+    {"id": 3, "name": "Наушники", "price": 5000},
+    {"id": 4, "name": "Клавиатура", "price": 3500},
+]
+
+class StoreApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Магазин электроники")
+        self.root.geometry("600x420")
+        
+        self.cart = []  #Корзина покупателя
+
+        #Левая панель:Витрина 
+        catalog_frame = tk.Frame(root, padx=10, pady=10)
+        catalog_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        tk.Label(catalog_frame, text="Витрина товаров", font=("Arial", 14, "bold")).pack(anchor="w", pady=(0, 10))
+
+        for item in PRODUCTS:
+            item_frame = tk.Frame(catalog_frame, relief=tk.RIDGE, borderwidth=1, padx=5, pady=5)
+            item_frame.pack(fill=tk.X, pady=4)
+
+            info = f"{item['name']} — {item['price']} ₽"
+            tk.Label(item_frame, text=info, font=("Arial", 11)).pack(side=tk.LEFT)
+
+            btn = tk.Button(item_frame, text="В корзину", command=lambda p=item: self.add_to_cart(p))
+            btn.pack(side=tk.RIGHT)
+
+        #Правая панель:Корзина 
+        cart_frame = tk.Frame(root, padx=10, pady=10, bg="#f0f0f0")
+        cart_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
+
+        tk.Label(cart_frame, text="Ваша корзина", font=("Arial", 14, "bold"), bg="#f0f0f0").pack(anchor="w", pady=(0, 10))
+
+        self.cart_listbox = tk.Listbox(cart_frame, font=("Arial", 10))
+        self.cart_listbox.pack(fill=tk.BOTH, expand=True)
+
+        #Кнопка удаления выбранного товара
+        remove_btn = tk.Button(cart_frame, text="Удалить выбранное", bg="#f44336", fg="white", font=("Arial", 10), command=self.remove_from_cart)
+        remove_btn.pack(fill=tk.X, pady=(5, 0))
+
+        self.total_label = tk.Label(cart_frame, text="Итого: 0 ₽", font=("Arial", 12, "bold"), bg="#f0f0f0")
+        self.total_label.pack(pady=10)
+
+        checkout_btn = tk.Button(cart_frame, text="Оформить заказ", bg="#4CAF50", fg="white", font=("Arial", 11, "bold"), command=self.checkout)
+        checkout_btn.pack(fill=tk.X)
+
+    #Логика работы
+    def add_to_cart(self, product):
+        self.cart.append(product)
+        self.update_cart_ui()
+
+    def remove_from_cart(self):
+        selected_indices = self.cart_listbox.curselection()
+        if not selected_indices:
+            messagebox.showwarning("Ничего не выбрано", "Выберите товар в корзине для удаления!")
+            return
+        
+        index = selected_indices[0]
+        del self.cart[index]
+        self.update_cart_ui()
+
+    def update_cart_ui(self):
+        self.cart_listbox.delete(0, tk.END)
+        total = 0
+        for item in self.cart:
+            self.cart_listbox.insert(tk.END, f"{item['name']} ({item['price']} ₽)")
+            total += item['price']
+        self.total_label.config(text=f"Итого: {total} ₽")
+
+    def checkout(self):
+        if not self.cart:
+            messagebox.showwarning("Корзина пуста", "Добавьте хотя бы один товар!")
+            return
+        
+        total = sum(item['price'] for item in self.cart)
+        messagebox.showinfo("Успех", f"Заказ оформлен на сумму {total} ₽!\nСпасибо за покупку.")
+        self.cart.clear()
+        self.update_cart_ui()
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = StoreApp(root)
+    root.mainloop()
